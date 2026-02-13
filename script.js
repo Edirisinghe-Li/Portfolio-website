@@ -1,6 +1,38 @@
 const navbar = document.querySelector('.navbar');
 const navLinks = document.querySelectorAll('.navbar a');
 const sections = Array.from(document.querySelectorAll('main section'));
+const themeToggle = document.querySelector('.theme-toggle');
+const THEME_KEY = 'portfolio-theme';
+
+const getPreferredTheme = () => {
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored === 'light' || stored === 'dark') {
+        return stored;
+    }
+
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+};
+
+const applyTheme = (theme) => {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (themeToggle) {
+        themeToggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+        themeToggle.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+    }
+};
+
+const initTheme = () => {
+    const theme = getPreferredTheme();
+    applyTheme(theme);
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const nextTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            applyTheme(nextTheme);
+            localStorage.setItem(THEME_KEY, nextTheme);
+        });
+    }
+};
 
 const setActiveLink = (hash) => {
     navLinks.forEach((link) => {
@@ -35,6 +67,8 @@ const toggleNavbarState = () => {
 
 toggleNavbarState();
 window.addEventListener('scroll', toggleNavbarState);
+
+initTheme();
 
 if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
